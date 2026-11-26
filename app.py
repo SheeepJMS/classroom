@@ -2631,15 +2631,10 @@ def judge_answers():
         historical_scores = [item['historical_score'] for item in evaluations]
         min_score = min(historical_scores) if historical_scores else 0
         max_score = max(historical_scores) if historical_scores else 0
-        # 全班分数都一样时没有单独的倒数第一，不发 x2
-        has_distinct_last = len(historical_scores) > 1 and min_score < max_score
-        # 倒数第一且本轮答对的只能有 1 人。并列倒数且 2 人及以上答对时，全部不发
-        last_correct_count = 0
-        if has_distinct_last:
-            for item in evaluations:
-                if item['is_current_correct'] and item['historical_score'] == min_score:
-                    last_correct_count += 1
-        award_double_bonus = has_distinct_last and last_correct_count == 1
+        # 历史最低分必须只有一个人，且班里还有更高分。
+        # 多人并列最低分时，无论本轮是否只有一人答对，都不发 x2。
+        last_place_count = sum(1 for score in historical_scores if score == min_score)
+        award_double_bonus = last_place_count == 1 and min_score < max_score
         best_time = None
         for item in evaluations:
             if not item['is_current_correct']:
