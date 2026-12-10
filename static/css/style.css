@@ -911,6 +911,57 @@ body.report-page .alert-success div {
     color: #047857;
 }
 
+.student-menu-item.is-disabled,
+.student-menu-item:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.student-menu-item.is-disabled:hover,
+.student-menu-item:disabled:hover {
+    background: transparent;
+    color: #94a3b8;
+}
+
+.student-card.needs-help .student-avatar {
+    box-shadow: 0 0 0 3px #dc2626, 0 4px 14px rgba(220, 38, 38, 0.35);
+}
+
+.avatar-sos {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    border: none;
+    background: #dc2626;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    padding: 3px 7px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+    cursor: pointer;
+    animation: sos-blink 1s ease-in-out infinite;
+}
+
+.avatar-sos:hover {
+    background: #b91c1c;
+}
+
+@keyframes sos-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-sos {
+        animation: none;
+    }
+}
+
 .student-card::before {
     content: '';
     position: absolute;
