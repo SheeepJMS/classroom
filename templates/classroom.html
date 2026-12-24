@@ -897,8 +897,54 @@ function helpUsedThisRound(student) {
 function helpButtonLabel(student) {
     ensureHelpState(student);
     if (student.help_remaining <= 0) return '求助 · 已用完';
-    if (helpUsedThisRound(student)) return '求助 · 本轮已点';
     return '求助 · 剩' + student.help_remaining + '次';
+}
+
+function snapshotHelpState() {
+    const snap = {};
+    Object.keys((classroomData && classroomData.students) || {}).forEach(function(name) {
+        const prev = classroomData.students[name];
+        if (!prev) return;
+        snap[name] = {
+            help_remaining: prev.help_remaining,
+            help_used_round: prev.help_used_round,
+            sos_active: prev.sos_active
+        };
+    });
+    return snap;
+}
+
+function restoreHelpState(snap, options) {
+    const clearSos = !!(options && options.clearSos);
+    Object.keys((classroomData && classroomData.students) || {}).forEach(function(name) {
+        const student = classroomData.students[name];
+        if (!student) return;
+        const prev = snap && snap[name];
+        if (prev) {
+            if (prev.help_remaining !== undefined && prev.help_remaining !== null) {
+                student.help_remaining = prev.help_remaining;
+            }
+            if (prev.help_used_round !== undefined && prev.help_used_round !== null) {
+                student.help_used_round = prev.help_used_round;
+            }
+            student.sos_active = clearSos ? false : !!prev.sos_active;
+        }
+        ensureHelpState(student);
+    });
+}
+
+function copyHelpState(fromStudent, toStudent) {
+    if (!fromStudent || !toStudent) return;
+    if (fromStudent.help_remaining !== undefined && fromStudent.help_remaining !== null) {
+        toStudent.help_remaining = fromStudent.help_remaining;
+    }
+    if (fromStudent.help_used_round !== undefined && fromStudent.help_used_round !== null) {
+        toStudent.help_used_round = fromStudent.help_used_round;
+    }
+    if (typeof fromStudent.sos_active === 'boolean') {
+        toStudent.sos_active = fromStudent.sos_active;
+    }
+    ensureHelpState(toStudent);
 }
 
 function helpButtonLocked(student) {
@@ -1565,8 +1611,10 @@ function reopenBingoInput() {
                     console.log('后端返回的轮次结果:', data.round_result);
                     
                     // 保留被隐藏学生的状态
-                    // 更新学生数据
+                    // 更新学生数据，同时保住本课求助次数和 SOS 标记
+                    const helpSnapshot = snapshotHelpState();
                     classroomData.students = data.students;
+                    restoreHelpState(helpSnapshot);
                     if (data.absent_students) {
                         classroomData.absent_students = data.absent_students;
                     }
@@ -1961,28 +2009,9 @@ function nextRound() {
         if (data.success) {
             console.log('✅ next_round 成功，新轮次:', data.round);
             console.log('📊 返回的学生数据:', data.students);
-            const helpSnapshot = {};
-            Object.keys(classroomData.students || {}).forEach(function(name) {
-                const prev = classroomData.students[name];
-                if (!prev) return;
-                helpSnapshot[name] = {
-                    help_remaining: prev.help_remaining,
-                    help_used_round: prev.help_used_round
-                };
-            });
+            const helpSnapshot = snapshotHelpState();
             classroomData.students = data.students;
-            Object.keys(classroomData.students || {}).forEach(function(name) {
-                const student = classroomData.students[name];
-                const snap = helpSnapshot[name];
-                if (!student || !snap) return;
-                if (snap.help_remaining !== undefined && snap.help_remaining !== null) {
-                    student.help_remaining = snap.help_remaining;
-                }
-                if (snap.help_used_round !== undefined && snap.help_used_round !== null) {
-                    student.help_used_round = snap.help_used_round;
-                }
-                student.sos_active = false;
-            });
+            restoreHelpState(helpSnapshot, { clearSos: true });
             classroomData.current_round = data.round;
             classroomData.round_active = false;
             classroomData.phase = 'idle';
@@ -2382,6 +2411,7 @@ function restoreClassroomActive(studentId, studentName) {
         if (!classroomData.students) classroomData.students = {};
         if (!classroomData.absent_students) classroomData.absent_students = {};
 
+        const previous = classroomData.absent_students[studentName] || {};
         delete classroomData.absent_students[studentName];
         const restored = data.student || {
             id: studentId,
@@ -2395,6 +2425,7 @@ function restoreClassroomActive(studentId, studentName) {
             last_answer: '',
             last_answer_time: 0
         };
+        copyHelpState(previous, restored);
         classroomData.students[studentName] = restored;
 
         updateStudentsDisplay(false);
