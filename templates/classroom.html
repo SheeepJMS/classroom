@@ -6,6 +6,9 @@
 <style>
 /* 响应式按钮 */
 </style>
+<script>
+document.body.classList.add('page-classroom');
+</script>
 <div class="classroom-container">
     
     <!-- 顶部控制栏 -->
@@ -2161,6 +2164,7 @@ function updateRoundStatus() {
         // 更新删除按钮的显示状态
         updateDeleteButtonsVisibility();
         syncAnsweringChrome();
+        syncChristmasJudgedState();
         
         // 不要重新显示BINGO按钮，保持当前状态
         console.log('updateRoundStatus执行完成，不改变BINGO按钮状态');
@@ -2173,6 +2177,10 @@ function syncAnsweringChrome() {
     const grid = document.getElementById('studentsGrid');
     if (!grid) return;
     grid.classList.toggle('is-answering', !!(classroomData && classroomData.round_active));
+}
+
+function syncChristmasJudgedState() {
+    document.body.classList.toggle('is-judged', !!(classroomData && classroomData.phase === 'judged'));
 }
 
 // 更新删除按钮的显示状态

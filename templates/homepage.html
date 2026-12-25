@@ -305,6 +305,91 @@
     padding-bottom: 15px;
 }
 
+.section-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.home-more-menu {
+    position: relative;
+}
+
+.home-more-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dbe3ea;
+    background: #fff;
+    color: #64748b;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.home-more-btn:hover,
+.home-more-menu.open .home-more-btn {
+    background: #f8fafc;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.home-more-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 168px;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    padding: 8px;
+    z-index: 40;
+}
+
+.home-more-menu.open .home-more-dropdown {
+    display: block;
+}
+
+.home-more-label {
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 4px 10px 8px;
+}
+
+.home-theme-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.home-theme-option:hover {
+    background: #f1f5f9;
+}
+
+.home-theme-option.is-active {
+    background: #ecfdf5;
+    color: #047857;
+    font-weight: 600;
+}
+
+.home-theme-option.is-active::after {
+    content: '✓';
+    font-size: 13px;
+}
+
 .section-title {
     font-size: 24px;
     font-weight: 600;
@@ -693,9 +778,21 @@
             <div class="classes-section">
                 <div class="section-header">
             <h2 class="section-title">班级管理</h2>
+            <div class="section-header-actions">
             <button class="create-btn" onclick="showCreateClassModal()">
                 <i class="fas fa-plus me-2"></i>创建新班级
                     </button>
+            <div class="home-more-menu" id="homeMoreMenu">
+                <button type="button" class="home-more-btn" id="homeMoreBtn" title="更多" aria-label="更多" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="home-more-dropdown" role="menu">
+                    <div class="home-more-label">风格选择</div>
+                    <button type="button" class="home-theme-option" data-theme-option="default" role="menuitemradio">正常风格</button>
+                    <button type="button" class="home-theme-option" data-theme-option="christmas" role="menuitemradio">圣诞风格</button>
+                </div>
+            </div>
+            </div>
                 </div>
                 
                 <div class="classes-grid" id="classesGrid">
@@ -1037,6 +1134,36 @@ function createGoal() {
         alert('创建目标时发生错误，请刷新页面重试');
     });
 }
+
+(function () {
+    var menu = document.getElementById('homeMoreMenu');
+    var btn = document.getElementById('homeMoreBtn');
+    if (!menu || !btn) return;
+
+    function closeMenu() {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var open = !menu.classList.contains('open');
+        menu.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    menu.querySelectorAll('[data-theme-option]').forEach(function (option) {
+        option.addEventListener('click', function (event) {
+            event.stopPropagation();
+            if (window.ClassroomTheme) {
+                window.ClassroomTheme.set(option.getAttribute('data-theme-option'));
+            }
+            closeMenu();
+        });
+    });
+
+    document.addEventListener('click', closeMenu);
+})();
 
 // 进入班级
 function enterClass(classId) {
