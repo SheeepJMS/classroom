@@ -2626,27 +2626,41 @@ html[data-theme="christmas"] body.page-classroom {
 }
 
 html[data-theme="christmas"] body.page-classroom .top-control-bar {
-    background: #6b1220 url("../img/christmas-bar.jpg") center center / cover no-repeat;
+    background: #6b1220 url("../img/christmas-bar.jpg?v=20261226c") center center / cover no-repeat;
     border-bottom: 3px solid #d4a017;
     box-shadow: 0 8px 24px rgba(107, 18, 32, 0.35);
 }
 
 html[data-theme="christmas"] body.page-classroom .control-value,
 html[data-theme="christmas"] body.page-classroom .score-btn {
-    background: rgba(255, 248, 240, 0.16);
-    border-color: rgba(245, 215, 110, 0.55);
-    color: #fff8f0;
+    background: #fff8f0;
+    border-color: #d4a017;
+    color: #7f1d1d;
 }
 
 html[data-theme="christmas"] body.page-classroom .score-btn:hover {
-    background: rgba(245, 215, 110, 0.28);
-    border-color: #f5d76e;
+    background: #fde68a;
+    border-color: #b45309;
+    color: #7f1d1d;
+}
+
+html[data-theme="christmas"] body.page-classroom .progress-bar-container {
+    background: #fff8f0;
+    border-color: #d4a017;
+}
+
+html[data-theme="christmas"] body.page-classroom .progress-percentage {
+    color: #7f1d1d !important;
+    text-shadow: none;
 }
 
 html[data-theme="christmas"] body.page-classroom .students-management-area {
-    background: linear-gradient(135deg, rgba(255, 252, 247, 0.72), rgba(255, 241, 242, 0.58));
-    border: 2px solid rgba(196, 30, 58, 0.28);
-    box-shadow: 0 10px 35px rgba(127, 29, 29, 0.16);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    border-radius: 0;
+    margin: 0;
 }
 
 html[data-theme="christmas"] body.page-classroom .students-header {
@@ -2712,13 +2726,20 @@ html[data-theme="christmas"] body.page-classroom .btn-danger {
 }
 
 html[data-theme="christmas"] body.page-classroom .correct-answer-input-field {
-    border: 2px solid rgba(212, 160, 23, 0.55);
+    background: #fff8f0;
+    border: 2px solid #d4a017;
+    color: #7f1d1d;
 }
 
 html[data-theme="christmas"] body.page-classroom .correct-answer-display {
-    background: linear-gradient(135deg, rgba(212, 160, 23, 0.28), rgba(196, 30, 58, 0.18));
-    border-color: rgba(245, 215, 110, 0.55);
+    background: #fff8f0;
+    border-color: #d4a017;
     box-shadow: 0 3px 8px rgba(127, 29, 29, 0.22);
+    backdrop-filter: none;
+}
+
+html[data-theme="christmas"] body.page-classroom .correct-answer-label {
+    color: #7f1d1d;
 }
 
 html[data-theme="christmas"] body.page-classroom .correct-answer-value {
@@ -2794,18 +2815,26 @@ html[data-theme="christmas"] body.page-classroom .hidden-controls .btn-warning {
     color: #7f1d1d !important;
 }
 
+html[data-theme="christmas"] body.page-classroom.is-judged .avatar-crown {
+    display: none;
+}
+
+html[data-theme="christmas"] body.page-classroom.is-judged .student-card {
+    padding-top: 26px;
+}
+
 html[data-theme="christmas"] body.page-classroom.is-judged .student-avatar::after {
     content: "";
     position: absolute;
-    top: -18px;
-    left: 54%;
-    width: 50px;
-    height: 32px;
-    transform: translateX(-50%) rotate(12deg);
-    background: url("../img/santa-hat.svg") center / contain no-repeat;
+    top: -26px;
+    left: 50%;
+    width: 74px;
+    height: 58px;
+    transform: translateX(-40%) rotate(8deg);
+    background: url("../img/santa-hat.png?v=20261226d") center / contain no-repeat;
     z-index: 5;
     pointer-events: none;
-    filter: drop-shadow(0 1px 1px rgba(127, 29, 29, 0.28));
+    filter: drop-shadow(0 1px 2px rgba(127, 29, 29, 0.28));
 }
 
 
